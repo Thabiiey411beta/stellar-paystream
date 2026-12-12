@@ -1,0 +1,15 @@
+[package]
+name = "paystream"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Stellar Paystream — scheduled, capped payments on Stellar (Soroban). A payroll vault that can't overspend."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = "30"
+
+[dev-dependencies]
+soroban-sdk = { version = "30", features = ["testutils"] }

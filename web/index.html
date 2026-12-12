@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stellar Paystream — capped scheduled payments (testnet)</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: system-ui, sans-serif; background: #0b1020; color: #e6e9f5;
+         margin: 0; padding: 2rem 1rem; }
+  main { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+  .sub { color: #9aa3c7; margin-top: 0; }
+  .badge { display: inline-block; background: #1d2a52; color: #9fc1ff;
+           border-radius: 999px; padding: .15rem .6rem; font-size: .8rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+          gap: 1rem; margin: 1.5rem 0; }
+  .card { background: #121a33; border: 1px solid #22305e; border-radius: 12px;
+          padding: 1rem; }
+  .card .label { color: #9aa3c7; font-size: .8rem; text-transform: uppercase;
+                 letter-spacing: .05em; }
+  .card .value { font-size: 1.4rem; font-weight: 600; margin-top: .25rem; }
+  table { width: 100%; border-collapse: collapse; background: #121a33;
+          border: 1px solid #22305e; border-radius: 12px; overflow: hidden; }
+  th, td { padding: .6rem .8rem; text-align: left; font-size: .92rem; }
+  th { color: #9aa3c7; font-weight: 600; border-bottom: 1px solid #22305e; }
+  td { border-bottom: 1px solid #1a2447; }
+  .mono { font-family: ui-monospace, monospace; font-size: .82rem; word-break: break-all; }
+  .muted { color: #9aa3c7; }
+  a { color: #9fc1ff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Stellar Paystream</h1>
+  <p class="sub">Scheduled payments with on-chain caps — a payroll vault that can't overspend.
+     <span class="badge">Stellar testnet</span></p>
+  <p class="muted">The owner funds the vault and creates schedules. Anyone may execute a due
+     payment (permissionless keeper), but the contract enforces hard caps fail-closed:
+     max per payment, max per day, max per schedule, and never more committed than held.
+     Testnet XLM only — no real money anywhere.</p>
+
+  <div class="grid" id="cards"><div class="card">Loading contract state…</div></div>
+
+  <h2>Schedules</h2>
+  <table>
+    <thead><tr>
+      <th>#</th><th>Payee</th><th>Per period</th><th>Period</th>
+      <th>Paid / Budget</th><th>Payments</th><th>Next due</th><th>Status</th>
+    </tr></thead>
+    <tbody id="schedules"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
+  </table>
+
+  <p class="muted" id="meta"></p>
+</main>
+<script>
+const fmtDate = (unix) => new Date(Number(unix) * 1000).toLocaleString();
+const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
+
+async function refresh() {
+  try {
+    const s = await (await fetch("/api/state")).json();
+    if (s.error) throw new Error(s.error);
+    document.getElementById("cards").innerHTML = [
+      ["Vault balance", s.vaultBalanceXlm + " XLM"],
+      ["Committed", s.totalCommittedXlm + " XLM"],
+      ["Available", s.availableBalanceXlm + " XLM"],
+      ["Paid today", s.dailySpentTodayXlm + " / " + s.caps.maxPerDayXlm + " XLM"],
+      ["Cap / payment", s.caps.maxPerPaymentXlm + " XLM"],
+      ["Cap / schedule", s.caps.maxTotalBudgetXlm + " XLM"],
+    ].map(([label, value]) =>
+      `<div class="card"><div class="label">${label}</div><div class="value">${value}</div></div>`
+    ).join("");
+    document.getElementById("schedules").innerHTML = s.schedules.length
+      ? s.schedules.map((r) => `<tr>
+          <td>${r.id}</td>
+          <td class="mono" title="${r.payee}">${short(r.payee)}</td>
+          <td>${r.amountPerPeriodXlm} XLM</td>
+          <td>${r.periodSeconds}s</td>
+          <td>${r.paidTotalXlm} / ${r.totalBudgetXlm} XLM</td>
+          <td>${r.paymentsMade}</td>
+          <td>${fmtDate(r.nextDueAt)}</td>
+          <td>${r.active ? "active" : "done"}</td>
+        </tr>`).join("")
+      : `<tr><td colspan="8" class="muted">No schedules yet.</td></tr>`;
+    document.getElementById("meta").innerHTML =
+      `Contract <span class="mono">${s.contractId}</span> · keeper <span class="mono">${short(s.keeper)}</span>` +
+      ` · ledger ${s.latestLedger} · ${s.paused ? "PAUSED" : "live"} · refreshes every 10s`;
+  } catch (err) {
+    document.getElementById("cards").innerHTML =
+      `<div class="card">Could not read contract state: ${err.message}</div>`;
+  }
+}
+refresh();
+setInterval(refresh, 10_000);
+</script>
+</body>
+</html>
