@@ -30,10 +30,9 @@ DoraHacks form (or Newton); this file is the exact text to use.
 - **Tagline / short description:** Scheduled payments with on-chain caps — a
   Soroban payroll vault that can't overspend, executed by a permissionless keeper.
 - **Track:** Open theme — payments
-- **Repo:** (public GitHub URL — to be created/pushed before filing; local
-  repo at `~/workspace/stellar-paystream/`, MIT)
-- **Demo video:** `demo-video/stellar-paystream-demo.mp4` (upload unlisted,
-  paste URL here; honestly labelled Stellar testnet)
+- **Repo:** https://github.com/Thabiiey411beta/stellar-paystream (public, MIT)
+- **Demo video:** https://youtu.be/2Cmo-LCZOtg (unlisted, honestly labelled
+  Stellar testnet)
 - **Live deployment:** Stellar testnet contract
   `CB5HLOVSXX3W3YVBFWW5HTXRKU557YRXSH3ZXMHH75SUWB6ZL2SO7WSV`
   (https://lab.stellar.org/r/testnet/contract/CB5HLOVSXX3W3YVBFWW5HTXRKU557YRXSH3ZXMHH75SUWB6ZL2SO7WSV)
