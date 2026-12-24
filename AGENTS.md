@@ -2,6 +2,13 @@
 
 Run instructions for judges and agents. Testnet only; no real money.
 
+Version alignment (Full Orbit Resources): Protocol 30 · Stellar CLI 30.0.1
+(pinned: `cargo install --locked stellar-cli@30.0.1`) · Soroban Rust SDK
+30.0.0 · JavaScript SDK 17.4.0 (exact pin in `agent/package.json`).
+Judge path: open the contract link below, run the one demo command, expect
+`keeper_start` then `executed`/`skipped` JSON-lines logs and the dashboard
+at http://localhost:8788. `npm run dry-run` simulates only.
+
 ## One demo command
 
 ```bash

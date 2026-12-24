@@ -23,6 +23,31 @@ on-chain.
 **Status: live on Stellar testnet.** Testnet XLM only (friendbot-funded); no
 real money anywhere. Built for Stellar Hacks: Full Orbit (DoraHacks), Dec 2026.
 
+**Organiser version alignment (Full Orbit Resources page):** Protocol 30 ·
+Stellar CLI **30.0.1** (pinned) · Soroban Rust SDK **30.0.0**
+(`Cargo.lock`) · JavaScript SDK **17.4.0** (exact pin in
+`agent/package.json`). Keeper retested against the live testnet contract on
+JS SDK 17.4.0 on 24 Dec 2026 (dry-run simulation, nothing sent).
+
+Install the pinned CLI:
+
+```bash
+cargo install --locked stellar-cli@30.0.1
+stellar --version   # stellar 30.0.1
+```
+
+## Judge path (30 seconds)
+
+1. Open the live contract:
+   https://lab.stellar.org/r/testnet/contract/CB5HLOVSXX3W3YVBFWW5HTXRKU557YRXSH3ZXMHH75SUWB6ZL2SO7WSV
+2. Run the one demo command in [Run it](#run-it-one-demo-command) below
+   (any friendbot-funded testnet account works as keeper).
+3. Expected output: JSON-lines logs starting with `keeper_start`, then an
+   `executed` line per due schedule with `amountStroops` and `txHash`
+   (or `skipped` with the contract's revert reason if nothing is due),
+   and the dashboard at http://localhost:8788 showing vault balance,
+   caps, and schedules. `npm run dry-run` simulates only and sends nothing.
+
 ## Live testnet proof
 
 - **Contract:** `CB5HLOVSXX3W3YVBFWW5HTXRKU557YRXSH3ZXMHH75SUWB6ZL2SO7WSV`
@@ -107,8 +132,9 @@ stellar contract deploy \
   -- --owner <G...> --token <token-contract-id>
 ```
 
-Requires Rust stable + `wasm32v1-none` target and stellar-cli ≥ 30
-(Soroban SDK 30 / Protocol 30). WASM is ~13 KB.
+Requires Rust stable + `wasm32v1-none` target and Stellar CLI **30.0.1**
+(pinned; install command above), Soroban Rust SDK 30.0.0, Protocol 30.
+WASM is ~13 KB.
 
 ## How it works
 
@@ -120,7 +146,8 @@ Requires Rust stable + `wasm32v1-none` target and stellar-cli ≥ 30
   Reads: `caps`, `get_schedule`, `due_schedule_ids`, `vault_balance`,
   `total_committed`, `available_balance`, `daily_spent_today`, …
   Checked arithmetic throughout; custom error enum; TTL bumps on writes.
-- `agent/` — TypeScript keeper + dashboard (`@stellar/stellar-sdk`).
+- `agent/` — TypeScript keeper + dashboard (`@stellar/stellar-sdk` 17.4.0,
+  exact pin).
   Polls `due_schedule_ids`, simulates each execution (a simulation error
   means the contract would revert — nothing is sent), then signs and sends.
   JSON-lines logs. Serves the dashboard at `/` and state at `/api/state`.
