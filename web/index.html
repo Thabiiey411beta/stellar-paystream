@@ -4,43 +4,78 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Stellar Paystream — capped scheduled payments (testnet)</title>
+<meta name="description" content="Scheduled payroll payments with on-chain caps on Stellar testnet. Read-only live dashboard, no wallet or keys needed." />
 <style>
-  :root { color-scheme: dark; }
-  body { font-family: system-ui, sans-serif; background: #0b1020; color: #e6e9f5;
-         margin: 0; padding: 2rem 1rem; }
-  main { max-width: 880px; margin: 0 auto; }
-  h1 { font-size: 1.6rem; margin-bottom: .25rem; }
-  .sub { color: #9aa3c7; margin-top: 0; }
+  :root { color-scheme: dark; --bg:#070b18; --panel:#101830; --line:#22305e;
+          --text:#e6e9f5; --muted:#9aa3c7; --accent:#7dd3fc; --good:#4ade80; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background:
+           radial-gradient(900px 500px at 80% -10%, #16265c 0%, var(--bg) 60%);
+         color: var(--text); margin: 0; padding: 2rem 1rem 3rem; }
+  main { max-width: 920px; margin: 0 auto; }
+  h1 { font-size: 1.9rem; margin: 0 0 .25rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.1rem; margin: 2rem 0 .75rem; }
+  .sub { color: var(--muted); margin: 0 0 .5rem; font-size: 1.05rem; }
   .badge { display: inline-block; background: #1d2a52; color: #9fc1ff;
-           border-radius: 999px; padding: .15rem .6rem; font-size: .8rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+           border: 1px solid var(--line); border-radius: 999px;
+           padding: .15rem .65rem; font-size: .8rem; font-weight: 600; }
+  .badge.live { color: var(--good); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
           gap: 1rem; margin: 1.5rem 0; }
-  .card { background: #121a33; border: 1px solid #22305e; border-radius: 12px;
-          padding: 1rem; }
-  .card .label { color: #9aa3c7; font-size: .8rem; text-transform: uppercase;
-                 letter-spacing: .05em; }
-  .card .value { font-size: 1.4rem; font-weight: 600; margin-top: .25rem; }
-  table { width: 100%; border-collapse: collapse; background: #121a33;
-          border: 1px solid #22305e; border-radius: 12px; overflow: hidden; }
-  th, td { padding: .6rem .8rem; text-align: left; font-size: .92rem; }
-  th { color: #9aa3c7; font-weight: 600; border-bottom: 1px solid #22305e; }
-  td { border-bottom: 1px solid #1a2447; }
+  .card { background: var(--panel); border: 1px solid var(--line);
+          border-radius: 14px; padding: 1rem; opacity: 0; }
+  .card .label { color: var(--muted); font-size: .78rem; text-transform: uppercase;
+                 letter-spacing: .06em; }
+  .card .value { font-size: 1.55rem; font-weight: 700; margin-top: .3rem;
+                 font-variant-numeric: tabular-nums; }
+  .card .note { color: var(--muted); font-size: .82rem; margin-top: .2rem; }
+  .bar { height: 8px; background: #0a1128; border-radius: 99px; margin-top: .6rem;
+         overflow: hidden; }
+  .bar > div { height: 100%; width: 0; border-radius: 99px;
+               background: linear-gradient(90deg, #38bdf8, #818cf8); }
+  table { width: 100%; border-collapse: collapse; background: var(--panel);
+          border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  th, td { padding: .65rem .8rem; text-align: left; font-size: .92rem; }
+  th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }
+  td { border-bottom: 1px solid #1a2447; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: none; }
   .mono { font-family: ui-monospace, monospace; font-size: .82rem; word-break: break-all; }
-  .muted { color: #9aa3c7; }
+  .muted { color: var(--muted); }
   a { color: #9fc1ff; }
+  .links { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+  .links a { border: 1px solid var(--line); background: var(--panel);
+             padding: .5rem .9rem; border-radius: 999px; text-decoration: none;
+             font-size: .9rem; transition: transform .15s ease, border-color .15s ease; }
+  .links a:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .pulse { display: inline-block; width: 8px; height: 8px; border-radius: 99px;
+           background: var(--good); margin-right: .4rem; }
+  footer { margin-top: 2.5rem; color: var(--muted); font-size: .88rem; }
 </style>
 </head>
 <body>
 <main>
   <h1>Stellar Paystream</h1>
-  <p class="sub">Scheduled payments with on-chain caps — a payroll vault that can't overspend.
-     <span class="badge">Stellar testnet</span></p>
-  <p class="muted">The owner funds the vault and creates schedules. Anyone may execute a due
-     payment (permissionless keeper), but the contract enforces hard caps fail-closed:
-     max per payment, max per day, max per schedule, and never more committed than held.
+  <p class="sub">Scheduled payments with on-chain caps — a payroll vault that can't overspend.</p>
+  <p>
+    <span class="badge">Stellar testnet</span>
+    <span class="badge live" id="live-badge"><span class="pulse"></span>reading live contract state</span>
+    <span class="badge">read-only · no wallet needed</span>
+  </p>
+  <p class="muted">The owner funds the vault and creates payment schedules (payroll, retainers,
+     vesting). Anyone may execute a due payment — a permissionless keeper — but the Soroban
+     contract enforces hard caps fail-closed: at most 100 XLM per payment, 500 XLM per day,
+     1,000 XLM per schedule, never more committed than held, one period per execution.
+     A compromised keeper key can at worst pay a due payment on time.
      Testnet XLM only — no real money anywhere.</p>
 
-  <div class="grid" id="cards"><div class="card">Loading contract state…</div></div>
+  <div class="links">
+    <a href="https://lab.stellar.org/r/testnet/contract/CB5HLOVSXX3W3YVBFWW5HTXRKU557YRXSH3ZXMHH75SUWB6ZL2SO7WSV">Live contract</a>
+    <a href="https://github.com/Thabiiey411beta/stellar-paystream">Source + refusal receipts</a>
+    <a href="https://youtu.be/2Cmo-LCZOtg">Demo video (2:01)</a>
+    <a href="https://dorahacks.io/build/54446">DoraHacks build</a>
+  </div>
+
+  <div class="grid" id="cards"><div class="card" style="opacity:1">Loading contract state…</div></div>
 
   <h2>Schedules</h2>
   <table>
@@ -51,48 +86,160 @@
     <tbody id="schedules"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
   </table>
 
+  <h2>Recent on-chain events</h2>
+  <table>
+    <thead><tr><th>Ledger</th><th>Event</th><th>Detail</th><th>Transaction</th></tr></thead>
+    <tbody id="events"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
+  </table>
+
   <p class="muted" id="meta"></p>
+
+  <footer>
+    Protocol 30 · Stellar CLI 30.0.1 · Soroban Rust SDK 30.0.0 · JavaScript SDK 17.4.0.
+    Caps are compile-time constants sized for the testnet demo; the contract is token-agnostic,
+    so USDC is the mainnet payroll case. No mainnet deployment, no users, no revenue — yet.
+  </footer>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@17.4.0/dist/stellar-sdk.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
-const fmtDate = (unix) => new Date(Number(unix) * 1000).toLocaleString();
+const CONTRACT_ID = "CB5HLOVSXX3W3YVBFWW5HTXRKU557YRXSH3ZXMHH75SUWB6ZL2SO7WSV";
+// Public read-only source account for simulations. No secret, no signing:
+// this page can only read. Anyone's funded testnet account works here.
+const READER = "GDK7VDC2CWU4J2HKBA4DCFF2T3QRDJQKCHFC6BNWVH65DODLR3Q4DAQ4";
+const RPC_URL = "https://soroban-testnet.stellar.org";
+const STROOPS = 10_000_000n;
+
+const { rpc, Contract, TransactionBuilder, Networks, nativeToScVal, scValToNative } = StellarSdk;
+const server = new rpc.Server(RPC_URL);
+const contract = new Contract(CONTRACT_ID);
+
+const xlm = (s) => Number(BigInt(s)) / 1e7;
+const fmt = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
+const fmtDate = (unix) => new Date(Number(unix) * 1000).toLocaleString();
+
+async function read(method, ...args) {
+  const account = await server.getAccount(READER);
+  const tx = new TransactionBuilder(account, {
+    fee: "100", networkPassphrase: Networks.TESTNET,
+  }).addOperation(contract.call(method, ...args)).setTimeout(30).build();
+  const sim = await server.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(sim)) throw new Error(method + ": " + sim.error);
+  return scValToNative(sim.result.retval);
+}
+
+let firstRender = true;
+function countUp(el, target, suffix) {
+  const obj = { v: firstRender ? 0 : target };
+  gsap.to(obj, { v: target, duration: firstRender ? 1.1 : 0.4, ease: "power2.out",
+    onUpdate: () => { el.textContent = fmt(obj.v) + suffix; } });
+}
 
 async function refresh() {
   try {
-    const s = await (await fetch("/api/state")).json();
-    if (s.error) throw new Error(s.error);
-    document.getElementById("cards").innerHTML = [
-      ["Vault balance", s.vaultBalanceXlm + " XLM"],
-      ["Committed", s.totalCommittedXlm + " XLM"],
-      ["Available", s.availableBalanceXlm + " XLM"],
-      ["Paid today", s.dailySpentTodayXlm + " / " + s.caps.maxPerDayXlm + " XLM"],
-      ["Cap / payment", s.caps.maxPerPaymentXlm + " XLM"],
-      ["Cap / schedule", s.caps.maxTotalBudgetXlm + " XLM"],
-    ].map(([label, value]) =>
-      `<div class="card"><div class="label">${label}</div><div class="value">${value}</div></div>`
-    ).join("");
-    document.getElementById("schedules").innerHTML = s.schedules.length
-      ? s.schedules.map((r) => `<tr>
-          <td>${r.id}</td>
-          <td class="mono" title="${r.payee}">${short(r.payee)}</td>
-          <td>${r.amountPerPeriodXlm} XLM</td>
-          <td>${r.periodSeconds}s</td>
-          <td>${r.paidTotalXlm} / ${r.totalBudgetXlm} XLM</td>
-          <td>${r.paymentsMade}</td>
-          <td>${fmtDate(r.nextDueAt)}</td>
-          <td>${r.active ? "active" : "done"}</td>
+    const [balance, committed, available, daily, caps, paused, count, latest] =
+      await Promise.all([
+        read("vault_balance"), read("total_committed"), read("available_balance"),
+        read("daily_spent_today"), read("caps"), read("is_paused"),
+        read("schedule_count"), server.getLatestLedger(),
+      ]);
+    const schedules = [];
+    for (let i = 0n; i < BigInt(count); i++) {
+      schedules.push({ id: i, ...(await read("get_schedule", nativeToScVal(i, { type: "u64" }))) });
+    }
+
+    const cards = [
+      ["Vault balance", xlm(balance), " XLM", null, "held by the contract"],
+      ["Committed", xlm(committed), " XLM", xlm(balance) ? xlm(committed) / xlm(balance) * 100 : 0,
+        "reserved for schedules"],
+      ["Available", xlm(available), " XLM", null, "withdrawable by owner"],
+      ["Paid today", xlm(daily), " / " + fmt(xlm(caps[1])) + " XLM",
+        xlm(daily) / xlm(caps[1]) * 100, "daily cap, resets 00:00 UTC"],
+      ["Cap / payment", xlm(caps[0]), " XLM", null, "enforced at creation"],
+      ["Cap / schedule", xlm(caps[2]), " XLM", null, "enforced at creation"],
+    ];
+    document.getElementById("cards").innerHTML = cards.map(([label, , , pct, note], i) =>
+      `<div class="card"><div class="label">${label}</div>
+         <div class="value" id="card-${i}">—</div>
+         ${pct === null ? "" : `<div class="bar"><div id="bar-${i}"></div></div>`}
+         <div class="note">${note}</div></div>`).join("");
+    cards.forEach(([, value, suffix, pct], i) => {
+      countUp(document.getElementById("card-" + i), value, suffix);
+      if (pct !== null) gsap.to("#bar-" + i, { width: Math.min(pct, 100) + "%", duration: 1, ease: "power2.out" });
+    });
+    if (firstRender) gsap.to(".card", { opacity: 1, y: 0, stagger: 0.07, duration: 0.55, ease: "power2.out",
+      startAt: { y: 14 } });
+
+    document.getElementById("schedules").innerHTML = schedules.length
+      ? schedules.map((s) => `<tr>
+          <td>${s.id}</td>
+          <td class="mono" title="${s.payee}">${short(String(s.payee))}</td>
+          <td>${fmt(xlm(s.amount_per_period))} XLM</td>
+          <td>${Number(s.period)}s</td>
+          <td>${fmt(xlm(s.paid_total))} / ${fmt(xlm(s.total_budget))} XLM</td>
+          <td>${s.payments_made}</td>
+          <td>${fmtDate(s.next_due_at)}</td>
+          <td>${s.active ? "active" : "done"}</td>
         </tr>`).join("")
       : `<tr><td colspan="8" class="muted">No schedules yet.</td></tr>`;
+
+    // Recent events (RPC retains ~7 days; scan the tail of that window).
+    try {
+      // RPC scans a bounded range per call and returns empty pages with
+      // an advancing cursor — follow it across the retention window.
+      const start = Math.max(1, latest.sequence - 100_000);
+      const found = [];
+      let cursor;
+      for (let page = 0; page < 14; page++) {
+        const res = await server.getEvents({
+          startLedger: cursor ? undefined : start,
+          filters: [{ type: "contract", contractIds: [CONTRACT_ID] }],
+          cursor,
+          limit: 100,
+        });
+        found.push(...res.events);
+        if (!res.cursor || res.cursor === cursor) break;
+        cursor = res.cursor;
+      }
+      const rows = found.slice(-8).reverse().map((e) => {
+        const topics = e.topic.map((t) => String(scValToNative(t)));
+        let detail = "";
+        try {
+          const v = scValToNative(e.value);
+          detail = typeof v === "object"
+            ? Object.entries(v).map(([k, val]) =>
+                k + ": " + (typeof val === "bigint" ? fmt(xlm(val)) + " XLM" : short(String(val)))).join(" · ")
+            : String(v);
+        } catch { detail = ""; }
+        return `<tr><td>${e.ledger}</td><td>${topics.join(" / ")}</td>
+          <td class="muted">${detail}</td>
+          <td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/${e.txHash}">${short(e.txHash)}</a></td></tr>`;
+      });
+      document.getElementById("events").innerHTML = rows.length
+        ? rows.join("")
+        : `<tr><td colspan="4" class="muted">No events in the RPC retention window. Full history: npm run history.</td></tr>`;
+    } catch {
+      document.getElementById("events").innerHTML =
+        `<tr><td colspan="4" class="muted">Event scan unavailable right now.</td></tr>`;
+    }
+
+    document.getElementById("live-badge").innerHTML =
+      `<span class="pulse"></span>${paused ? "PAUSED by owner" : "live"} · ledger ${latest.sequence}`;
     document.getElementById("meta").innerHTML =
-      `Contract <span class="mono">${s.contractId}</span> · keeper <span class="mono">${short(s.keeper)}</span>` +
-      ` · ledger ${s.latestLedger} · ${s.paused ? "PAUSED" : "live"} · refreshes every 10s`;
+      `Contract <span class="mono">${CONTRACT_ID}</span> · read directly from ` +
+      `<span class="mono">${RPC_URL}</span> in your browser · refreshes every 15s · ` +
+      `updated ${new Date().toLocaleTimeString()}`;
+    firstRender = false;
   } catch (err) {
     document.getElementById("cards").innerHTML =
-      `<div class="card">Could not read contract state: ${err.message}</div>`;
+      `<div class="card" style="opacity:1">Could not read contract state: ${err.message}. ` +
+      `The contract itself is at the Live contract link above.</div>`;
   }
 }
 refresh();
-setInterval(refresh, 10_000);
+setInterval(refresh, 15_000);
 </script>
 </body>
 </html>

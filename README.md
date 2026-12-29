@@ -38,15 +38,19 @@ stellar --version   # stellar 30.0.1
 
 ## Judge path (30 seconds)
 
-1. Open the live contract:
+1. Open the live read-only dashboard (no wallet, no keys, reads testnet
+   RPC in your browser): **DASHBOARD_URL_PLACEHOLDER**
+   Vault balance, caps, schedules and recent events, refreshing live.
+2. Open the live contract:
    https://lab.stellar.org/r/testnet/contract/CB5HLOVSXX3W3YVBFWW5HTXRKU557YRXSH3ZXMHH75SUWB6ZL2SO7WSV
-2. Run the one demo command in [Run it](#run-it-one-demo-command) below
+3. Or run the one demo command in [Run it](#run-it-one-demo-command) below
    (any friendbot-funded testnet account works as keeper).
-3. Expected output: JSON-lines logs starting with `keeper_start`, then an
+   Expected output: JSON-lines logs starting with `keeper_start`, then an
    `executed` line per due schedule with `amountStroops` and `txHash`
-   (or `skipped` with the contract's revert reason if nothing is due),
-   and the dashboard at http://localhost:8788 showing vault balance,
-   caps, and schedules. `npm run dry-run` simulates only and sends nothing.
+   (or `skipped` with the contract's revert reason if nothing is due).
+   `npm run dry-run` simulates only and sends nothing.
+   `npm run attack-lab` replays every refusal in the table below against
+   the live contract (simulation only, no secret needed).
 
 ## Live testnet proof
 
@@ -74,11 +78,46 @@ Transactions (stellar.expert testnet explorer):
 | Keeper payments 4–5, schedule 0 completed (50/50 XLM) | `1ac64a0a1e989c37939e64c15fbfaf725f2702d6b343b6654b189050a4692b65` |
 | Create schedule 2 (10 XLM / 60s, budget 30 — run the keeper to pay it) | `a857d37dd5212e7a5ac8de320f09ba2ed6af0b091ccc2923b8b112c57e3a0344` |
 | Cancel schedule 1 (451 XLM released) | `1e64e40b88361bb68f549362232db87ffb961c44260c6b9b3e4d2142bc889b27` |
+| Keeper payment, schedule 2 (29 Dec 2026, fresh receipt) | `6aa602defae8fab89aa2aff461c773e324d936e5b51cf6707b94e43eb7b349c6` |
 
-Cap rejections proven on-chain (simulation reverts, nothing sent):
-immediate re-execution → `PaymentNotDue` (#10); 101 XLM/payment schedule →
-`AmountExceedsPerPaymentCap` (#2); budget exceeding available balance →
-`InsufficientVaultBalance` (#7).
+Schedule 2 still has 10 XLM of its 30 XLM budget left and is due — run
+the keeper and it pays in front of you.
+
+## Attack lab — refusals proven against the live contract
+
+Every row was simulated against the deployed testnet contract on
+29 Dec 2026 (`cd agent && CONTRACT_ID=CB5H... npm run attack-lab`,
+simulation only, nothing sent, no secret needed) unless marked live tx
+or unit test. The contract fails closed on all of them:
+
+| Attack / invalid call | Result |
+| --- | --- |
+| Create schedule at 101 XLM/payment (cap 100) | refused `AmountExceedsPerPaymentCap` (#2) |
+| Create schedule with 1,001 XLM budget (cap 1,000) | refused `BudgetExceedsCap` (#3) |
+| Commit more than the vault holds | refused `InsufficientVaultBalance` (#7) |
+| Period 30s (min 60s) | refused `PeriodOutOfRange` (#5) |
+| Start time in the past | refused `StartInPast` (#6) |
+| Execute completed schedule 0 again (double-pay) | refused `ScheduleNotActive` (#9) |
+| Execute nonexistent schedule 99 | refused `ScheduleNotFound` (#8) |
+| Withdraw more than uncommitted balance | refused `WithdrawExceedsAvailable` (#12) |
+| Deposit zero | refused `ZeroAmount` (#1) |
+| Execute while owner-paused | refused `ContractPaused` (#13) — live: pause tx `cddabf96…0164`, simulation refused, unpause tx `fbac1447…9ee`, `is_paused` verified false after |
+| Execute before due time | refused `PaymentNotDue` (#10) — live: future schedule created `e79d1f86…eda`, simulation refused, schedule cancelled `0f6fe024…c98` |
+| Spend past 500 XLM/day across schedules | refused `DailyCapExceeded` (#11) — unit test `daily_cap_enforced_and_resets_next_day` (proving it live would burn 500 testnet XLM of demo state) |
+
+## Cost per payment (measured)
+
+From the 29 Dec 2026 keeper receipt above (ledger 6,503,099):
+
+| Item | Cost |
+| --- | --- |
+| Fee charged for one `execute_due` | 95,584 stroops = 0.0095584 XLM |
+| In USD (estimate, XLM $0.1102 on 29 Dec 2026) | ≈ $0.0011 per payment |
+| 30 payments/month payroll run (estimate) | ≈ 0.29 XLM ≈ $0.03/month in fees |
+
+Estimate only: testnet fees do not predict mainnet fees, and the XLM
+price moves. The point stands either way — a capped payroll run costs
+fractions of a cent per payment in network fees.
 
 ## Run it (one demo command)
 
@@ -151,7 +190,9 @@ WASM is ~13 KB.
   Polls `due_schedule_ids`, simulates each execution (a simulation error
   means the contract would revert — nothing is sent), then signs and sends.
   JSON-lines logs. Serves the dashboard at `/` and state at `/api/state`.
-- `web/` — static dashboard (vanilla JS) reading `/api/state`.
+- `web/` — static read-only dashboard reading testnet RPC directly in
+  the browser (no backend, no secrets); deployable as-is to any static
+  host (`vercel.json` included). The keeper also serves it locally.
 - `scripts/proof-loop.sh` — the exact live testnet proof sequence.
 - `scripts/rpc-proxy.py` — loopback RPC proxy for proxied sandboxes.
 
