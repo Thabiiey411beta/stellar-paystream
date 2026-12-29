@@ -39,7 +39,7 @@ stellar --version   # stellar 30.0.1
 ## Judge path (30 seconds)
 
 1. Open the live read-only dashboard (no wallet, no keys, reads testnet
-   RPC in your browser): **DASHBOARD_URL_PLACEHOLDER**
+   RPC in your browser): **https://thabiiey411beta.github.io/stellar-paystream/web/**
    Vault balance, caps, schedules and recent events, refreshing live.
 2. Open the live contract:
    https://lab.stellar.org/r/testnet/contract/CB5HLOVSXX3W3YVBFWW5HTXRKU557YRXSH3ZXMHH75SUWB6ZL2SO7WSV

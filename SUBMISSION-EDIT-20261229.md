@@ -1,14 +1,14 @@
 # DoraHacks Build 54446 — submission text edit (paste-ready)
 
 Prepared 29 Dec 2026. Deadline Fri 1 Jan 2027 19:00 SAST.
-Replace DASHBOARD_URL_PLACEHOLDER with the deployed dashboard URL before
+Replace https://thabiiey411beta.github.io/stellar-paystream/web/ with the deployed dashboard URL before
 pasting. Parent/Newton edits the build; may need a sign-in code.
 
 ## Tagline
 
 Scheduled payroll that can't overspend — Soroban vault, hard on-chain
 caps, permissionless keeper. Live on Stellar testnet, watch it without
-a wallet: DASHBOARD_URL_PLACEHOLDER
+a wallet: https://thabiiey411beta.github.io/stellar-paystream/web/
 
 ## Long description (paste as-is)
 
@@ -26,7 +26,7 @@ pays exactly one period (no catch-up draining). A compromised keeper
 key can at worst pay a due payment on time. It can never overspend,
 redirect, or accelerate.
 
-See it live, no wallet or setup: DASHBOARD_URL_PLACEHOLDER
+See it live, no wallet or setup: https://thabiiey411beta.github.io/stellar-paystream/web/
 (read-only dashboard reading testnet RPC in your browser — vault
 balance, caps, schedules, recent events). Contract:
 CB5HLOVSXX3W3YVBFWW5HTXRKU557YRXSH3ZXMHH75SUWB6ZL2SO7WSV on Stellar
@@ -67,5 +67,5 @@ Payroll that can't overspend, live on Stellar testnet.
 Paystream pays schedules on time via a permissionless keeper, hard
 caps enforced on-chain: 100 XLM/payment, 500/day.
 
-Watch it live, no wallet needed: DASHBOARD_URL_PLACEHOLDER
+Watch it live, no wallet needed: https://thabiiey411beta.github.io/stellar-paystream/web/
 Build: https://dorahacks.io/build/54446
