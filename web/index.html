@@ -6,14 +6,14 @@
 <title>Stellar Paystream — test the payroll vault that can't overspend</title>
 <meta name="description" content="Interactive Stellar testnet demo: run the keeper, attack the caps, build a schedule. Soroban vault with hard on-chain caps, permissionless execution." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#04060e; --deep:#080d1f; --panel:#0b1226; --panel2:#0e1730;
   --line:#1d2a52; --line2:#2a3c73;
-  --text:#eef1ff; --muted:#98a3c9; --faint:#64719c;
-  --stream:#38e1ff; --stream2:#818cf8; --gold:#ffc24d; --good:#3ddc97;
-  --bad:#ff5d73; --badbg:rgba(255,93,115,.1); --goodbg:rgba(61,220,151,.1);
+  --text:#f7f4ec; --muted:#5d6b62; --faint:#7a8478;
+  --stream:#0e7a67; --stream2:#b7791f; --gold:#c98a2d; --good:#177a52;
+  --bad:#b4233a; --badbg:rgba(255,93,115,.1); --goodbg:rgba(61,220,151,.1);
   --r:18px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -32,9 +32,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 /* ambient background */
 .aurora{position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
-   radial-gradient(720px 420px at 85% -5%,rgba(56,225,255,.14),transparent 60%),
-   radial-gradient(640px 460px at -10% 30%,rgba(129,140,248,.13),transparent 60%),
-   radial-gradient(560px 380px at 60% 110%,rgba(255,194,77,.07),transparent 60%),
+   radial-gradient(720px 420px at 85% -5%,rgba(14,122,103,.14),transparent 60%),
+   radial-gradient(640px 460px at -10% 30%,rgba(183,121,31,.13),transparent 60%),
+   radial-gradient(560px 380px at 60% 110%,rgba(201,138,45,.07),transparent 60%),
    linear-gradient(180deg,#05081a,#04060e 40%)}
 .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
   background-image:linear-gradient(rgba(80,110,220,.07) 1px,transparent 1px),
@@ -50,7 +50,7 @@ main{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:0 16px 6
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:1.02rem}
 .logo-mark{width:30px;height:30px;border-radius:9px;flex:none;position:relative;
   background:conic-gradient(from 210deg,var(--stream),var(--stream2),var(--gold),var(--stream));
-  box-shadow:0 0 18px rgba(56,225,255,.45)}
+  box-shadow:0 0 18px rgba(14,122,103,.45)}
 .logo-mark::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--ink)}
 .topbar .spacer{flex:1}
 .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);
@@ -107,19 +107,19 @@ main{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:0 16px 6
 .stat .v{font-size:1.5rem;font-weight:700;margin-top:3px;letter-spacing:-.02em}
 .stat .v small{font-size:.82rem;color:var(--muted);font-weight:600}
 .stat .n{color:var(--muted);font-size:.8rem;margin-top:2px}
-.bar{height:7px;border-radius:99px;background:#0a1128;margin-top:9px;overflow:hidden}
+.bar{height:7px;border-radius:99px;background:#0c2e2b;margin-top:9px;overflow:hidden}
 .bar>i{display:block;height:100%;width:0;border-radius:99px;
   background:linear-gradient(90deg,var(--stream),var(--stream2));
-  box-shadow:0 0 12px rgba(56,225,255,.6)}
+  box-shadow:0 0 12px rgba(14,122,103,.6)}
 .bar.gold>i{background:linear-gradient(90deg,var(--gold),#f97316);
-  box-shadow:0 0 12px rgba(255,194,77,.55)}
+  box-shadow:0 0 12px rgba(201,138,45,.55)}
 
 /* sections */
 section{margin-top:40px}
 .sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .sec-head h2{font-size:clamp(1.35rem,5vw,1.8rem);letter-spacing:-.02em;margin:0}
 .sec-head .tag{font-size:.76rem;font-weight:700;color:var(--stream);
-  border:1px solid rgba(56,225,255,.4);background:rgba(56,225,255,.08);
+  border:1px solid rgba(14,122,103,.4);background:rgba(14,122,103,.08);
   padding:4px 10px;border-radius:999px}
 .sec-sub{color:var(--muted);line-height:1.55;margin:0 0 16px;max-width:680px}
 .panel{border:1px solid var(--line);border-radius:var(--r);
@@ -134,7 +134,7 @@ section{margin-top:40px}
 .ring-wrap svg{transform:rotate(-90deg)}
 .ring-bg{fill:none;stroke:#16224a;stroke-width:9}
 .ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:9;stroke-linecap:round;
-  filter:drop-shadow(0 0 6px rgba(56,225,255,.55))}
+  filter:drop-shadow(0 0 6px rgba(14,122,103,.55))}
 .ring-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .ring-center .big{font-size:1.25rem;font-weight:700;line-height:1}
 .ring-center .small{font-size:.68rem;color:var(--faint);font-weight:600;margin-top:3px}
@@ -146,7 +146,7 @@ section{margin-top:40px}
 .result.show{display:block}
 .result.ok{background:var(--goodbg);border-color:rgba(61,220,151,.45)}
 .result.no{background:var(--badbg);border-color:rgba(255,93,115,.45)}
-.result.info{background:rgba(56,225,255,.08);border-color:rgba(56,225,255,.4)}
+.result.info{background:rgba(14,122,103,.08);border-color:rgba(14,122,103,.4)}
 .result .rh{font-weight:700;display:flex;align-items:center;gap:8px}
 .result .rh svg{width:18px;height:18px;flex:none}
 .result .mono{font-size:.8rem;word-break:break-all;color:var(--muted)}
@@ -189,7 +189,7 @@ input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;
   background:linear-gradient(90deg,var(--stream) var(--fill,50%),#16224a var(--fill,50%))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;
   border-radius:50%;background:#fff;border:3px solid var(--stream);margin-top:-9px;
-  box-shadow:0 4px 14px rgba(56,225,255,.5);cursor:grab}
+  box-shadow:0 4px 14px rgba(14,122,103,.5);cursor:grab}
 input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:#16224a}
 input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--stream)}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;
@@ -224,7 +224,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;
 .sched .sh{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .chip{font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.04em}
 .chip.active{color:var(--good);background:var(--goodbg);border:1px solid rgba(61,220,151,.45)}
-.chip.done{color:var(--faint);background:rgba(100,113,156,.12);border:1px solid var(--line)}
+.chip.done{color:var(--faint);background:rgba(122,132,120,.12);border:1px solid var(--line)}
 .chip.due{color:#1a1002;background:var(--gold);border:1px solid var(--gold)}
 .sched .sd{color:var(--muted);font-size:.86rem;line-height:1.55;margin-top:4px}
 
@@ -279,6 +279,103 @@ footer{margin-top:34px;color:var(--faint);font-size:.85rem;line-height:1.6}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* ===== 2027 editorial finance redesign: warm paper, deep green ink, one gold accent ===== */
+:root{--ink:#f6f3ec;--deep:#0c2e2b;--panel:#fffefa;--panel2:#f1ede2;--line:#ddd6c7;--line2:#c9bfa9;
+--text:#17231f;--muted:#55645c;--faint:#7c877e;--stream:#0e7a67;--stream2:#0c2e2b;--gold:#b7791f;
+--good:#177a52;--bad:#b4233a;--badbg:#fbeef0;--goodbg:#e9f4ee;--r:14px}
+body{background:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px}
+.aurora{background:radial-gradient(900px 480px at 88% -10%,rgba(183,121,31,.13),transparent 62%),radial-gradient(760px 520px at -12% 24%,rgba(14,122,103,.10),transparent 60%),linear-gradient(180deg,#faf7f0,#f6f3ec 42%,#f3efe4)}
+.grid-bg{opacity:.5;background-image:linear-gradient(rgba(12,46,43,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(12,46,43,.045) 1px,transparent 1px);background-size:56px 56px}
+main{max-width:1120px;padding:0 20px 80px}
+a{color:#0b5f50;text-underline-offset:3px}
+button{transition:transform .14s ease,background .2s,border-color .2s,box-shadow .2s}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.topbar{padding:16px 0;background:rgba(246,243,236,.88);border-bottom:1px solid rgba(201,191,169,.65);backdrop-filter:blur(14px)}
+.logo{font-size:1rem;letter-spacing:-.02em;color:var(--deep)}
+.logo-mark{width:32px;height:32px;border-radius:50%;background:conic-gradient(from 210deg,#0e7a67,#0c2e2b 48%,#c98a2d 78%,#0e7a67);box-shadow:none}
+.logo-mark::after{inset:9px;background:var(--ink)}
+.pill{background:#fffefa;border-color:var(--line);color:var(--muted);font-size:.76rem;letter-spacing:.01em}
+.pill .dot{background:var(--good);box-shadow:none}
+.pill.warn .dot{background:var(--gold);box-shadow:none}
+.icon-btn{background:#fffefa;border-color:var(--line);color:var(--muted);border-radius:50%}
+.hero{padding:56px 0 10px;max-width:820px}
+.eyebrow{display:flex;align-items:center;gap:12px;color:var(--gold);font-size:.74rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:20px}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--gold)}
+.hero h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(2.65rem,8vw,4.9rem);line-height:.98;letter-spacing:-.035em;color:var(--deep)}
+.hero h1 .grad{background:none;color:var(--stream);font-style:italic}
+.hero p{color:var(--muted);font-size:clamp(1.02rem,3.4vw,1.18rem);line-height:1.65;max-width:660px}
+.hero p b{color:var(--deep)}
+.cta-row{margin-top:26px}
+.btn{border-radius:999px;padding:14px 22px;font-size:.95rem;box-shadow:none}
+.btn-primary{background:var(--deep);color:#f7f4ec}
+.btn-primary:hover{background:#123f3a;filter:none;box-shadow:0 10px 24px rgba(12,46,43,.18)}
+.btn-ghost{background:transparent;color:var(--deep);border:1px solid var(--line2)}
+.btn-ghost:hover{border-color:var(--deep)}
+.btn-gold{background:var(--gold);color:#fffaf0;box-shadow:none}
+.btn-gold:hover{background:#a56d1b}
+.stage{margin-top:38px;border:1px solid #1d4a44;border-radius:22px;background:linear-gradient(180deg,#103a35,#0a2926);box-shadow:0 28px 70px rgba(12,46,43,.22)}
+.stage-head{padding:20px 22px 0;color:#f7f4ec}
+.stage-head .t{font-family:Fraunces,Georgia,serif;font-size:1.2rem;font-weight:600;letter-spacing:-.01em}
+.stage-head .s{color:#a9bcb2}
+.stage-stats{background:#1d4a44;border-top-color:#1d4a44}
+.stat{background:#0d322e;padding:18px 20px}
+.stat .l{color:#93a89d;letter-spacing:.1em}
+.stat .v{color:#f7f4ec;font-family:Fraunces,Georgia,serif;font-weight:600}
+.stat .v small,.stat .n{color:#a9bcb2}
+.bar{background:rgba(247,244,236,.14);height:5px}
+.bar>i{background:#2fae8f;box-shadow:none}
+.bar.gold>i{background:#c98a2d;box-shadow:none}
+section{margin-top:64px}
+.sec-head{gap:14px;margin-bottom:8px}
+.sec-head h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(1.7rem,5vw,2.35rem);letter-spacing:-.025em;color:var(--deep)}
+.sec-head .tag{color:#8a5d14;border-color:#e2cf9f;background:#fbf3df;letter-spacing:.05em;text-transform:uppercase;font-size:.68rem}
+.sec-sub{color:var(--muted);line-height:1.65}
+.panel{border-color:var(--line);background:#fffefa;box-shadow:0 1px 0 rgba(23,35,31,.03),0 18px 44px rgba(23,35,31,.055);padding:22px}
+.ring-bg{stroke:#e7e0d0}
+.ring-fg{filter:none}
+.due-meta .h{color:var(--deep)}
+.result{border-radius:12px}
+.result.ok{background:var(--goodbg);border-color:#bcdcc9}
+.result.no{background:var(--badbg);border-color:#efc3cb}
+.result.info{background:#eef5f1;border-color:#c4ddd2}
+.result .mono{color:var(--muted)}
+.attack{border-color:var(--line);border-radius:14px;background:#fffefa;color:var(--text);padding:20px}
+.attack:hover{border-color:#d8a7b0;box-shadow:0 14px 34px rgba(23,35,31,.07)}
+.attack .ah{color:var(--deep)}
+.attack .ah .ic{background:#fbeef0;color:var(--bad);border-color:#efc3cb;border-radius:50%}
+.attack .ad{color:var(--muted)}
+.attack.refused{border-color:#d98b99;box-shadow:0 0 0 1px rgba(180,35,58,.16)}
+.attack .flash{background:radial-gradient(300px 160px at 50% 0%,rgba(180,35,58,.12),transparent 70%)}
+.field .fl .val{color:var(--stream)}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--stream) var(--fill,50%),#e7e0d0 var(--fill,50%));height:6px}
+input[type=range]::-webkit-slider-thumb{border-color:var(--deep);box-shadow:0 3px 10px rgba(12,46,43,.22);margin-top:-10px}
+input[type=range]::-moz-range-track{background:#e7e0d0}
+input[type=range]::-moz-range-thumb{border-color:var(--deep)}
+.check{border-color:var(--line);background:#fbf9f3;border-radius:12px}
+.check.pass{border-color:#bcdcc9}.check.fail{border-color:#efc3cb;background:var(--badbg)}
+.check .ci{border-color:var(--line2)}
+.check.pass .ci{background:var(--good);border-color:var(--good);color:#fff}
+.check.fail .ci{background:var(--bad);border-color:var(--bad);color:#fff}
+.play-verdict{border-color:var(--line2);color:var(--muted)}
+.play-verdict.pass{color:var(--good);border-color:#bcdcc9;background:var(--goodbg)}
+.play-verdict.fail{color:var(--bad);border-color:#efc3cb;background:var(--badbg)}
+.sched{border-color:var(--line);background:#fffefa;border-radius:14px;padding:20px}
+.sched .sh{color:var(--deep)}
+.chip.active{color:var(--good);background:var(--goodbg);border-color:#bcdcc9}
+.chip.done{color:var(--faint);background:#f1ede2;border-color:var(--line)}
+.chip.due{color:#fffaf0;background:var(--gold);border-color:var(--gold)}
+.evt{border-color:var(--line);background:#fffefa;border-radius:12px}
+.evt .ed{background:var(--stream);box-shadow:none}
+.evt .et{color:var(--deep)}
+@media(max-width:640px){main{padding:0 16px 64px}.hero{padding-top:38px}.topbar{gap:8px}.logo{font-size:.92rem}.topbar .pill{max-width:52vw;font-size:.68rem;padding:6px 9px;overflow:hidden;text-overflow:ellipsis}.panel{padding:18px}.stage-head{padding:18px 18px 0}.due-card{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+input[type=number],input[type=text],select,textarea{background:#fffefa!important;border:1px solid var(--line2)!important;color:var(--text)!important;border-radius:10px}
+.waction,.proof,.cost-card,.meta-card{background:#fffefa!important;border-color:var(--line)!important;color:var(--text)}
+footer{color:var(--muted)}
+.toast{background:var(--deep)!important;color:#f7f4ec!important;border:1px solid #1d4a44;box-shadow:0 18px 44px rgba(12,46,43,.28)}
+details{background:#fffefa;border-color:var(--line)}details .body b{color:var(--deep)}.links a{background:#fffefa;border-color:var(--line);color:var(--deep)}.links a:hover{border-color:var(--deep)}summary{color:var(--deep)}.waction h3{color:var(--deep)}.btn-sm{border-radius:999px}
 </style>
 </head>
 <body>
@@ -291,7 +388,7 @@ footer{margin-top:34px;color:var(--faint);font-size:.85rem;line-height:1.6}
     <button class="icon-btn" id="sound-btn" aria-label="Toggle sound" title="Sound on/off"></button>
   </div>
 
-  <div class="hero">
+  <div class="hero"><div class="eyebrow">Stellar testnet · Soroban vault</div>
     <h1>Payroll that <span class="grad">can't overspend.</span><br>Try to break it.</h1>
     <p>A Soroban vault pays people on schedule — payroll, retainers, vesting — inside
        <b>hard caps the chain enforces</b>. Anyone can run the keeper. Nobody can
@@ -463,8 +560,8 @@ const ICON_SOUND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const ICON_MUTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>';
 $("sound-btn").innerHTML=ICON_SOUND;
 $("sound-btn").onclick=e=>{audioOn=!audioOn;$("sound-btn").innerHTML=audioOn?ICON_SOUND:ICON_MUTE;
-  if(audioOn)sndTap();burst(e.clientX,e.clientY,"#38e1ff",10)};
-function burst(x,y,color="#38e1ff",n=16){
+  if(audioOn)sndTap();burst(e.clientX,e.clientY,"#0e7a67",10)};
+function burst(x,y,color="#0e7a67",n=16){
   if(reduced)return;
   for(let i=0;i<n;i++){
     const p=document.createElement("div");p.className="particle";
@@ -557,7 +654,7 @@ function spawnParticle(){
   const target=n.sched[Math.floor(Math.random()*n.sched.length)];
   particles.push({x:n.vault.x,y:n.vault.y,tx:target.x,ty:target.y,t:0,
     sp:.004+Math.random()*.007+flowBoost*.01,
-    c:target.s&&target.s.active?"#38e1ff":"#64719c",r:1.6+Math.random()*2.2});
+    c:target.s&&target.s.active?"#0e7a67":"#7a8478",r:1.6+Math.random()*2.2});
 }
 function drawVault(t){
   ctx.clearRect(0,0,W,H);
@@ -568,7 +665,7 @@ function drawVault(t){
     ctx.beginPath();
     ctx.moveTo(n.vault.x,n.vault.y);
     ctx.quadraticCurveTo((n.vault.x+sn.x)/2,(n.vault.y+sn.y)/2+26,sn.x,sn.y);
-    ctx.strokeStyle=active?"rgba(56,225,255,.34)":"rgba(100,113,156,.2)";
+    ctx.strokeStyle=active?"rgba(14,122,103,.34)":"rgba(122,132,120,.2)";
     ctx.lineWidth=active?2:1.2;
     ctx.setLineDash([5,7]);ctx.lineDashOffset=-t/38;ctx.stroke();ctx.setLineDash([]);
   }
@@ -588,43 +685,43 @@ function drawVault(t){
   for(const sn of n.sched){
     const s=sn.s,pct=s&&Number(s.total_budget)>0?Number(s.paid_total)/Number(s.total_budget):0;
     ctx.beginPath();ctx.arc(sn.x,sn.y,17,0,7);
-    ctx.fillStyle="#0b142e";ctx.fill();
-    ctx.strokeStyle=s&&s.active?"rgba(56,225,255,.8)":"rgba(100,113,156,.5)";
+    ctx.fillStyle="#123b36";ctx.fill();
+    ctx.strokeStyle=s&&s.active?"rgba(14,122,103,.8)":"rgba(122,132,120,.5)";
     ctx.lineWidth=2;ctx.stroke();
     ctx.beginPath();ctx.arc(sn.x,sn.y,17,-Math.PI/2,-Math.PI/2+pct*Math.PI*2);
-    ctx.strokeStyle="#ffc24d";ctx.lineWidth=3.4;ctx.lineCap="round";ctx.stroke();
-    ctx.fillStyle="#eef1ff";ctx.font="700 12px 'Space Grotesk'";
+    ctx.strokeStyle="#c98a2d";ctx.lineWidth=3.4;ctx.lineCap="round";ctx.stroke();
+    ctx.fillStyle="#f7f4ec";ctx.font="700 12px 'Inter'";
     ctx.textAlign="center";ctx.fillText("#"+(s?s.id:"?"),sn.x,sn.y+4);
-    ctx.fillStyle="#64719c";ctx.font="600 10px 'Space Grotesk'";
+    ctx.fillStyle="#7a8478";ctx.font="600 10px 'Inter'";
     ctx.fillText(s?(s.active?"active":"done"):"",sn.x,sn.y+32);
   }
   // vault core
   const R=46+vaultPulse*10+Math.sin(t/700)*2;
   const g=ctx.createRadialGradient(n.vault.x,n.vault.y,4,n.vault.x,n.vault.y,R*1.9);
-  g.addColorStop(0,"rgba(255,194,77,.5)");g.addColorStop(.45,"rgba(56,225,255,.22)");
-  g.addColorStop(1,"rgba(56,225,255,0)");
+  g.addColorStop(0,"rgba(201,138,45,.5)");g.addColorStop(.45,"rgba(14,122,103,.22)");
+  g.addColorStop(1,"rgba(14,122,103,0)");
   ctx.beginPath();ctx.arc(n.vault.x,n.vault.y,R*1.9,0,7);ctx.fillStyle=g;ctx.fill();
   for(let i=0;i<3;i++){
     ctx.beginPath();
     ctx.arc(n.vault.x,n.vault.y,R-i*11,t/(900+i*420)*(i%2?-1:1),t/(900+i*420)*(i%2?-1:1)+Math.PI*1.45);
-    ctx.strokeStyle=i===0?"rgba(255,194,77,.9)":i===1?"rgba(56,225,255,.75)":"rgba(129,140,248,.7)";
+    ctx.strokeStyle=i===0?"rgba(201,138,45,.9)":i===1?"rgba(14,122,103,.75)":"rgba(183,121,31,.7)";
     ctx.lineWidth=3;ctx.lineCap="round";ctx.stroke();
   }
   ctx.beginPath();ctx.arc(n.vault.x,n.vault.y,27,0,7);
-  ctx.fillStyle="#0a1128";ctx.fill();
-  ctx.strokeStyle="rgba(255,194,77,.65)";ctx.lineWidth=1.6;ctx.stroke();
-  ctx.fillStyle="#ffc24d";ctx.font="700 15px 'Space Grotesk'";ctx.textAlign="center";
+  ctx.fillStyle="#0c2e2b";ctx.fill();
+  ctx.strokeStyle="rgba(201,138,45,.65)";ctx.lineWidth=1.6;ctx.stroke();
+  ctx.fillStyle="#c98a2d";ctx.font="700 15px 'Inter'";ctx.textAlign="center";
   ctx.fillText(state.loaded?fmt(state.balance,0):"…",n.vault.x,n.vault.y+1);
-  ctx.fillStyle="#98a3c9";ctx.font="600 9px 'Space Grotesk'";
+  ctx.fillStyle="#5d6b62";ctx.font="600 9px 'Inter'";
   ctx.fillText("XLM IN VAULT",n.vault.x,n.vault.y+14);
   // payee label
-  ctx.fillStyle="#64719c";ctx.font="600 10px 'IBM Plex Mono'";
+  ctx.fillStyle="#7a8478";ctx.font="600 10px 'IBM Plex Mono'";
   ctx.fillText("payee "+short(PAYEE),n.payee.x,20);
   requestAnimationFrame(drawVault);
 }
 cv.addEventListener("pointerdown",e=>{
   vaultPulse=1;flowBoost=Math.min(1.6,flowBoost+.7);sndCoin();
-  burst(e.clientX,e.clientY,"#ffc24d",20);
+  burst(e.clientX,e.clientY,"#c98a2d",20);
   gsap.fromTo("#stage",{scale:.995},{scale:1,duration:.4,ease:"elastic.out(1,.5)"});
 });
 
@@ -639,7 +736,7 @@ function ringSVG(pct,size=104){
   const r=(size/2)-8,c=2*Math.PI*r;
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
     <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#38e1ff"/><stop offset="1" stop-color="#ffc24d"/>
+      <stop offset="0" stop-color="#0e7a67"/><stop offset="1" stop-color="#c98a2d"/>
     </linearGradient></defs>
     <circle class="ring-bg" cx="${size/2}" cy="${size/2}" r="${r}"/>
     <circle class="ring-fg" cx="${size/2}" cy="${size/2}" r="${r}"
@@ -789,7 +886,7 @@ async function runKeeper(ev){
         `Schedule #${s.id} pays <b>${amt}</b> to <span class="mono">${short(String(s.payee))}</span>.
          Estimated fee ${r.fee?fmt(r.fee/1e7,7)+" XLM":"—"}.
          <br><span class="mono">simulation only · nothing was sent · connect Freighter below to really execute it</span>`);
-      sndCoin();if(ev)burst(ev.clientX,ev.clientY,"#3ddc97",22);
+      sndCoin();if(ev)burst(ev.clientX,ev.clientY,"#177a52",22);
       toast("Keeper simulation: "+amt+" would pay out");
     }else{
       showResult(res,"no","Contract refused: "+r.errorName,
@@ -855,7 +952,7 @@ document.querySelectorAll(".attack").forEach(btn=>{
         btn.classList.add("refused");
         gsap.fromTo(btn.querySelector(".flash"),{opacity:1},{opacity:0,duration:.7});
         gsap.fromTo(btn,{x:-5},{x:0,duration:.45,ease:"elastic.out(1,.35)"});
-        sndNo();burst(e.clientX,e.clientY,"#ff5d73",14);
+        sndNo();burst(e.clientX,e.clientY,"#b4233a",14);
       }else if(r.ok){
         v.innerHTML=`<span style="color:var(--gold)">Simulation passed — state changed since this attack was designed. Nothing was sent.</span>`;
         sndTap();
@@ -935,7 +1032,7 @@ $("play-sim").onclick=async e=>{
       showResult(res,"ok","Contract accepts this schedule",
         `Simulation passed. Estimated fee ${r.fee?fmt(r.fee/1e7,7)+" XLM":"—"}. `+
         `<span class="mono">simulation only · nothing was sent · owner wallet can create it for real below</span>`);
-      sndOk();burst(e.clientX,e.clientY,"#3ddc97",20);
+      sndOk();burst(e.clientX,e.clientY,"#177a52",20);
     }else{
       showResult(res,"no","Contract refuses: "+r.errorName,
         `Error #${r.errorNum} from the live contract. Adjust the sliders until every check passes. `+
@@ -1014,7 +1111,7 @@ async function connectWallet(ev){
       `<span class="mono">${address}</span><br>`+
       (wallet.isOwner?"You are the vault owner — every action is enabled."
         :"Keeper mode: you can execute due payments. Deposit, create and pause stay owner-only, by design."));
-    sndOk();if(ev)burst(ev.clientX,ev.clientY,"#ffc24d",20);
+    sndOk();if(ev)burst(ev.clientX,ev.clientY,"#c98a2d",20);
     document.getElementById("wallet").scrollIntoView({behavior:reduced?"auto":"smooth"});
   }catch(e){
     showResult(res,"no","Connection declined",String(e.message||e));sndNo();
@@ -1094,7 +1191,7 @@ document.querySelectorAll("[data-action]").forEach(btn=>{
       }else if(id==="pause"){
         await sendWalletTx(state.paused?"Unpause":"Pause",state.paused?"unpause":"pause");
       }
-      burst(e.clientX,e.clientY,"#3ddc97",22);
+      burst(e.clientX,e.clientY,"#177a52",22);
     }catch(err){
       logTx("no","Action failed",String(err.message||err));
       sndNo();
